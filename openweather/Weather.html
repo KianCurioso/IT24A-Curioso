@@ -46,7 +46,7 @@
 
 const apiKey = "a0c2480e9b3e23dcfb24465fad86e8fb";
 
-// Initialize Map
+
 
 const map = L.map('map').setView([8.360, 124.868], 15);
 
@@ -64,33 +64,7 @@ L.control.layers({ "OpenStreetMap": osm, "Satellite": satellite }).addTo(map);
 
 let marker;
 
-function getGPSLocation() {
-    if (!navigator.geolocation) {
-        alert("GPS location is not supported by this browser.");
-        return;
-    }
 
-    document.getElementById("locationResult").textContent = "Getting your location...";
-
-    navigator.geolocation.getCurrentPosition(
-        position => {
-            getWeatherByCoordinates(position.coords.latitude, position.coords.longitude);
-        },
-        error => {
-            const messages = {
-                1: "Location permission was denied.",
-                2: "Your location is unavailable.",
-                3: "The location request timed out."
-            };
-            const message = messages[error.code] || error.message;
-            document.getElementById("locationResult").textContent = "Unable to get your location.";
-            alert("GPS Error: " + message);
-        },
-        { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
-    );
-}
-
-// Manual City Search
 
 async function getWeather() {
     const city = prompt("Enter a city name:");
@@ -111,13 +85,13 @@ async function getWeather() {
     }
 }
 
-// Map Click
+
 
 map.on('click', e => {
     getWeatherByCoordinates(e.latlng.lat, e.latlng.lng);
 });
 
-// Get Current Weather and Forecast
+
 
 async function getWeatherByCoordinates(lat, lon) {
     document.getElementById("locationResult").innerHTML = "Loading weather...";
@@ -127,7 +101,7 @@ async function getWeatherByCoordinates(lat, lon) {
 
         const params = `lat=${lat}&lon=${lon}&appid=${apiKey}&units=metric`;
 
-        // Current Weather
+        
 
         const response = await fetch(`${url}weather?${params}`);
         if (!response.ok) throw new Error("Unable to retrieve weather.");
@@ -142,22 +116,15 @@ async function getWeatherByCoordinates(lat, lon) {
         document.getElementById("weatherResult").innerHTML = `
             <h2>Current Weather</h2>
             <h3>${name}</h3>
-            <img src="https://openweathermap.org/img/wn/${icon}@2x.png" alt="${description}">
+            <img src="https://openweathermap.org/img/wn/${icon}@2x.png">
             <p>Temperature: ${data.main.temp} °C</p>
-            <p>Feels like: ${data.main.feels_like} °C</p>
-            <p>Conditions: ${description}</p>
-            <p>Today's range: ${data.main.temp_min} - ${data.main.temp_max} °C</p>
+            <p>Weather: ${description}</p>
             <p>Humidity: ${data.main.humidity}%</p>
             <p>Wind Speed: ${data.wind.speed} m/s</p>
-            <p>Pressure: ${data.main.pressure} hPa</p>
-            <p>Visibility: ${data.visibility != null ? (data.visibility / 1000).toFixed(1) + " km" : "Unavailable"}</p>
-            <p>Cloud cover: ${data.clouds.all}%</p>
-            <p>Sunrise: ${new Date((data.sys.sunrise + data.timezone) * 1000).toISOString().slice(11, 16)}</p>
-            <p>Sunset: ${new Date((data.sys.sunset + data.timezone) * 1000).toISOString().slice(11, 16)}</p>
             <p>Coordinates: ${lat.toFixed(4)}, ${lon.toFixed(4)}</p>
         `;
 
-        // Update Map Marker
+        
 
         if (marker) marker.setLatLng([lat, lon]);
         else marker = L.marker([lat, lon]).addTo(map);
@@ -174,10 +141,10 @@ async function getWeatherByCoordinates(lat, lon) {
 
         map.flyTo([lat, lon], 15);
 
-        // Five-Day Forecast
+        
 
         const forecastResponse = await fetch(`${url}forecast?${params}`);
-        if (!forecastResponse.ok) throw new Error("Unable to retrieve forecast.");
+        if (!forecastResponse.ok) throw new Error("NO Found Yern.");
 
         const forecastData = await forecastResponse.json();
 
@@ -198,7 +165,7 @@ async function getWeatherByCoordinates(lat, lon) {
         `;
 
     } catch (error) {
-        document.getElementById("locationResult").innerHTML = "Unable to load weather information.";
+        
         alert(error.message);
     }
 }
