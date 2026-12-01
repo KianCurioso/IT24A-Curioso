@@ -4,6 +4,23 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Weather Forecast Application</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+    .container { display: flex; gap: 20px; }
+    #map { height: 500px; flex: 1; min-width: 0; }
+    .weather-info { flex: 1; }
+    .forecast-container { display: flex; flex-wrap: wrap; gap: 12px; }
+    .forecast-card { flex: 1; min-width: 150px; padding: 15px; border: 1px solid #ddd; border-radius: 8px; text-align: center; }
+    .forecast-card img { width: 80px; }
+    button { padding: 10px 15px; margin: 5px; cursor: pointer; }
+    .popup-weather { text-align: center; }
+    .popup-weather img { width: 60px; }
+
+    @media (max-width: 700px) {
+        .container { flex-direction: column; }
+        #map { height: 400px; flex: none; }
+    }
+</style>
 </head>
 <body>
 
@@ -23,50 +40,6 @@
 
 <hr>
 <div id="forecastResult"></div>
-
-<h2>Select Location</h2>
-<button onclick="getGPSLocation()">Use My GPS</button>
-<button onclick="getWeather()">Manual Location</button>
-<p id="locationResult">Select a location to view weather information.</p>
-<hr>
-
-<div class="container">
-    <div id="map"></div>
-    <div class="weather-info" id="weatherResult">
-        <h2>Current Weather</h2>
-    </div>
-</div>
-
-<hr>
-<div id="forecastResult"></div>
-
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-
-<style>
-
-    .forecast-card { flex: 1; min-width: 150px; padding: 15px; border: 1px solid #ddd; border-radius: 8px; text-align: center; }
-.forecast-card img { width: 80px; }
-button { padding: 10px 15px; margin: 5px; cursor: pointer; }
-.popup-weather { text-align: center; }
-.popup-weather img { width: 60px; }
-
-@media (max-width: 700px) {
-    .container { flex-direction: column; }
-    #map { height: 400px; flex: none; }
-}
-</style>
-
-
-
-
-</style>
-
-
-
-
- <title>Weather Forecast Application</title>
- <title>Weather Forecast Application</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
  <script>
@@ -90,6 +63,32 @@ satellite.addTo(map);
 L.control.layers({ "OpenStreetMap": osm, "Satellite": satellite }).addTo(map);
 
 let marker;
+
+function getGPSLocation() {
+    if (!navigator.geolocation) {
+        alert("GPS location is not supported by this browser.");
+        return;
+    }
+
+    document.getElementById("locationResult").textContent = "Getting your location...";
+
+    navigator.geolocation.getCurrentPosition(
+        position => {
+            getWeatherByCoordinates(position.coords.latitude, position.coords.longitude);
+        },
+        error => {
+            const messages = {
+                1: "Location permission was denied.",
+                2: "Your location is unavailable.",
+                3: "The location request timed out."
+            };
+            const message = messages[error.code] || error.message;
+            document.getElementById("locationResult").textContent = "Unable to get your location.";
+            alert("GPS Error: " + message);
+        },
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
+    );
+}
 
 // Manual City Search
 
@@ -143,11 +142,18 @@ async function getWeatherByCoordinates(lat, lon) {
         document.getElementById("weatherResult").innerHTML = `
             <h2>Current Weather</h2>
             <h3>${name}</h3>
-            <img src="https://openweathermap.org/img/wn/${icon}@2x.png">
+            <img src="https://openweathermap.org/img/wn/${icon}@2x.png" alt="${description}">
             <p>Temperature: ${data.main.temp} °C</p>
-            <p>Weather: ${description}</p>
+            <p>Feels like: ${data.main.feels_like} °C</p>
+            <p>Conditions: ${description}</p>
+            <p>Today's range: ${data.main.temp_min} - ${data.main.temp_max} °C</p>
             <p>Humidity: ${data.main.humidity}%</p>
             <p>Wind Speed: ${data.wind.speed} m/s</p>
+            <p>Pressure: ${data.main.pressure} hPa</p>
+            <p>Visibility: ${data.visibility != null ? (data.visibility / 1000).toFixed(1) + " km" : "Unavailable"}</p>
+            <p>Cloud cover: ${data.clouds.all}%</p>
+            <p>Sunrise: ${new Date((data.sys.sunrise + data.timezone) * 1000).toISOString().slice(11, 16)}</p>
+            <p>Sunset: ${new Date((data.sys.sunset + data.timezone) * 1000).toISOString().slice(11, 16)}</p>
             <p>Coordinates: ${lat.toFixed(4)}, ${lon.toFixed(4)}</p>
         `;
 
