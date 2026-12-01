@@ -64,7 +64,31 @@ L.control.layers({ "OpenStreetMap": osm, "Satellite": satellite }).addTo(map);
 
 let marker;
 
+function getGPSLocation() {
+    if (!navigator.geolocation) {
+        document.getElementById("locationResult").textContent = "GPS is not supported by this browser.";
+        return;
+    }
 
+    document.getElementById("locationResult").textContent = "Detecting your location...";
+
+    navigator.geolocation.getCurrentPosition(
+        position => {
+            getWeatherByCoordinates(position.coords.latitude, position.coords.longitude);
+        },
+        error => {
+            const messages = {
+                1: "Location permission was denied.",
+                2: "Your location is unavailable.",
+                3: "The location request timed out."
+            };
+            const message = messages[error.code] || "Unable to detect your location.";
+            document.getElementById("locationResult").textContent = message;
+            alert(`GPS Error: ${message}`);
+        },
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
+    );
+}
 
 async function getWeather() {
     const city = prompt("Enter a city name:");
